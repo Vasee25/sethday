@@ -319,38 +319,69 @@ export const EventDashboard: React.FC<EventDashboardProps> = ({
   };
 
   // Filtered lists for the Two-Part Attendee Directory
-  const { checkedInList, pendingList, totalCheckedIn, totalPending, totalWilling, attendanceRate } =
-    useMemo(() => {
-      const q = searchQuery.toLowerCase().trim();
-      const filtered = attendees.filter((a) => {
-        if (!q) return true;
-        return (
-          (a.studentCode && a.studentCode.toLowerCase().includes(q)) ||
-          a.studentName.toLowerCase().includes(q) ||
-          (a.medicalCollegeName && a.medicalCollegeName.toLowerCase().includes(q)) ||
-          (a.campusLocation && a.campusLocation.toLowerCase().includes(q)) ||
-          (a.contactNumber && a.contactNumber.includes(q))
-        );
+  const {
+    checkedInList,
+    pendingList,
+    totalCheckedIn,
+    totalPending,
+    totalWilling,
+    attendanceRate,
+    checkedInOrderedVeg,
+    checkedInOrderedNonVeg,
+    checkedInTotalFood,
+    totalCheckedInMealStudents,
+  } = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    const filtered = attendees.filter((a) => {
+      if (!q) return true;
+      return (
+        (a.studentCode && a.studentCode.toLowerCase().includes(q)) ||
+        a.studentName.toLowerCase().includes(q) ||
+        (a.medicalCollegeName && a.medicalCollegeName.toLowerCase().includes(q)) ||
+        (a.campusLocation && a.campusLocation.toLowerCase().includes(q)) ||
+        (a.contactNumber && a.contactNumber.includes(q))
+      );
+    });
+
+    const checkedIn = filtered.filter((a) => a.checkInStatus === 'IN');
+    const pending = filtered.filter((a) => a.checkInStatus !== 'IN');
+
+    const allChecked = attendees.filter((a) => a.checkInStatus === 'IN').length;
+    const totalRegistrationsCount = stats?.totalRegistrations ?? (attendees.length || 0);
+    const allPending = Math.max(0, totalRegistrationsCount - allChecked);
+    const willingCount = totalRegistrationsCount;
+    const rate = willingCount > 0 ? Math.round((allChecked / willingCount) * 100) : 0;
+
+    let inVeg = 0;
+    let inNonVeg = 0;
+    let inMealStudents = 0;
+    if (attendees.length === 0) {
+      inVeg = stats?.checkedInOrderedVeg ?? 0;
+      inNonVeg = stats?.checkedInOrderedNonVeg ?? 0;
+      inMealStudents = stats?.totalCheckedInStudents ?? stats?.checkedInCount ?? 0;
+    } else {
+      attendees.forEach((a) => {
+        if (a.checkInStatus === 'IN' && a.willingness !== 'NON_WILLING') {
+          inMealStudents++;
+          inVeg += Number(a.foodVegCount ?? (a as any).food_veg_count) || 0;
+          inNonVeg += Number(a.foodNonVegCount ?? (a as any).food_non_veg_count) || 0;
+        }
       });
+    }
 
-      const checkedIn = filtered.filter((a) => a.checkInStatus === 'IN');
-      const pending = filtered.filter((a) => a.checkInStatus !== 'IN');
-
-      const allChecked = attendees.filter((a) => a.checkInStatus === 'IN').length;
-      const totalRegistrationsCount = stats?.totalRegistrations ?? (attendees.length || 0);
-      const allPending = Math.max(0, totalRegistrationsCount - allChecked);
-      const willingCount = totalRegistrationsCount;
-      const rate = willingCount > 0 ? Math.round((allChecked / willingCount) * 100) : 0;
-
-      return {
-        checkedInList: checkedIn,
-        pendingList: pending,
-        totalCheckedIn: allChecked,
-        totalPending: allPending,
-        totalWilling: willingCount,
-        attendanceRate: rate,
-      };
-    }, [attendees, searchQuery, stats]);
+    return {
+      checkedInList: checkedIn,
+      pendingList: pending,
+      totalCheckedIn: allChecked,
+      totalPending: allPending,
+      totalWilling: willingCount,
+      attendanceRate: rate,
+      checkedInOrderedVeg: inVeg,
+      checkedInOrderedNonVeg: inNonVeg,
+      checkedInTotalFood: inVeg + inNonVeg,
+      totalCheckedInMealStudents: inMealStudents,
+    };
+  }, [attendees, searchQuery, stats]);
 
   return (
     <div className="w-full min-h-screen bg-slate-50/70 pb-20">
@@ -540,26 +571,34 @@ export const EventDashboard: React.FC<EventDashboardProps> = ({
               </div>
             </div>
 
-            {/* 3. PENDING ATTENDEES (AWAITING ARRIVAL / 'OUT' / 'PENDING' STATUS) */}
-            <div className="bg-white p-5 rounded-2xl border border-amber-300 shadow-xs hover:shadow-md transition flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-amber-50/50 to-white">
+            {/* 3. CHECKED-IN VENUE MEALS (synced with Food Console) */}
+            <div className="bg-white p-5 rounded-2xl border-2 border-teal-500/80 shadow-xs hover:shadow-md transition flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold text-amber-800 uppercase tracking-wider">
-                    Pending Arrival
+                <div className="flex items-center justify-between text-teal-700">
+                  <span className="text-xs font-extrabold uppercase tracking-wider">
+                    Checked-In Venue Meals
                   </span>
-                  <span className="inline-flex items-center space-x-1 text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-0.5 rounded-full">
-                    <Clock className="w-3 h-3" />
-                    <span>Out / Pending</span>
-                  </span>
+                  <div className="w-8 h-8 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center font-bold shrink-0">
+                    <ShieldCheck className="w-4 h-4" />
+                  </div>
                 </div>
-                <div className="text-3xl sm:text-4xl font-black text-amber-900 mt-3 font-display">
-                  {totalPending}
+                <div className="flex items-baseline space-x-2 mt-3 flex-wrap">
+                  <div className="text-3xl sm:text-4xl font-black text-teal-950 font-display">
+                    {checkedInTotalFood}
+                  </div>
+                  <span className="text-xs font-bold text-teal-700">
+                    ({totalCheckedInMealStudents} Attendees In)
+                  </span>
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-amber-200/60 flex items-center justify-between text-xs text-amber-800">
-                <span>Expected at reception</span>
-                <span className="font-extrabold">{totalPending} Remaining</span>
+              <div className="mt-4 pt-3 border-t border-teal-100 flex items-center justify-between text-xs">
+                <span className="text-emerald-700 font-extrabold">
+                  {checkedInOrderedVeg} Veg In
+                </span>
+                <span className="text-orange-700 font-extrabold">
+                  {checkedInOrderedNonVeg} Non-Veg In
+                </span>
               </div>
             </div>
 

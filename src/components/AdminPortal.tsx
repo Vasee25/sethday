@@ -565,13 +565,25 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToPortal, onLogo
 
       setIsRealtimeConnected(true);
       setAttendees((prevAttendees) => {
-        const statusMap = new Map<string, { status: string; time: string | null }>();
+        const statusMap = new Map<
+          string,
+          {
+            status: string;
+            time: string | null;
+            foodVegCount?: number;
+            foodNonVegCount?: number;
+            willingness?: string;
+          }
+        >();
         firestoreRegistrations.forEach((r) => {
           const codeKey = (r.studentCode || r.responseId || '').toUpperCase();
           if (codeKey) {
             statusMap.set(codeKey, {
               status: r.checkInStatus || 'PENDING',
               time: r.checkInTime || null,
+              foodVegCount: r.foodVegCount !== undefined ? Number(r.foodVegCount) : undefined,
+              foodNonVegCount: r.foodNonVegCount !== undefined ? Number(r.foodNonVegCount) : undefined,
+              willingness: r.willingness,
             });
           }
         });
@@ -582,11 +594,21 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToPortal, onLogo
           const key1 = (att.studentCode || '').toUpperCase();
           const key2 = (att.responseId || '').toUpperCase();
           const fsData = statusMap.get(key1) || statusMap.get(key2);
-          if (fsData && fsData.status !== att.checkInStatus) {
+          if (!fsData) return att;
+
+          const statusChanged = fsData.status !== att.checkInStatus;
+          const vegChanged = fsData.foodVegCount !== undefined && fsData.foodVegCount !== att.foodVegCount;
+          const nonVegChanged = fsData.foodNonVegCount !== undefined && fsData.foodNonVegCount !== att.foodNonVegCount;
+          const willingnessChanged = fsData.willingness !== undefined && fsData.willingness !== att.willingness;
+
+          if (statusChanged || vegChanged || nonVegChanged || willingnessChanged) {
             return {
               ...att,
               checkInStatus: fsData.status as any,
               checkInTime: fsData.time,
+              ...(fsData.foodVegCount !== undefined ? { foodVegCount: fsData.foodVegCount } : {}),
+              ...(fsData.foodNonVegCount !== undefined ? { foodNonVegCount: fsData.foodNonVegCount } : {}),
+              ...(fsData.willingness !== undefined ? { willingness: fsData.willingness as any } : {}),
             };
           }
           return att;
@@ -922,11 +944,34 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToPortal, onLogo
 
         const totalRegistrationsCount = stats?.totalRegistrations ?? (attendees.length || 0);
         const totalCheckedIn = attendees.filter((a) => a.checkInStatus === 'IN').length;
-        const totalPending = Math.max(0, totalRegistrationsCount - totalCheckedIn);
         const totalWillingAttendees = totalRegistrationsCount;
         const attendanceRate = totalRegistrationsCount > 0
           ? Math.round((totalCheckedIn / totalRegistrationsCount) * 100)
           : 0;
+
+        // Checked-In Venue Meals (matches FoodConsole metrics: willing attendees checked in)
+        const checkedInWillingAttendees = attendees.filter(
+          (a) => a.checkInStatus === 'IN' && a.willingness !== 'NON_WILLING'
+        );
+        const checkedInOrderedVeg =
+          attendees.length > 0
+            ? checkedInWillingAttendees.reduce(
+                (sum, a) => sum + (Number(a.foodVegCount ?? (a as any).food_veg_count) || 0),
+                0
+              )
+            : (stats?.checkedInOrderedVeg ?? 0);
+        const checkedInOrderedNonVeg =
+          attendees.length > 0
+            ? checkedInWillingAttendees.reduce(
+                (sum, a) => sum + (Number(a.foodNonVegCount ?? (a as any).food_non_veg_count) || 0),
+                0
+              )
+            : (stats?.checkedInOrderedNonVeg ?? 0);
+        const checkedInTotalFood = checkedInOrderedVeg + checkedInOrderedNonVeg;
+        const totalCheckedInMealStudents =
+          attendees.length > 0
+            ? checkedInWillingAttendees.length
+            : (stats?.totalCheckedInStudents ?? stats?.checkedInCount ?? 0);
 
         return (
           <div className="space-y-6">
@@ -1039,25 +1084,33 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToPortal, onLogo
                   </div>
                 </div>
 
-                {/* 3. Pending Attendees (Not Yet Arrived / Out) */}
-                <div className="bg-white p-4 sm:p-5 rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50/50 to-white shadow-xs flex flex-col justify-between">
+                {/* 3. Checked-In Venue Meals (synced with Food Console) */}
+                <div className="bg-white p-4 sm:p-5 rounded-2xl border-2 border-teal-500/80 shadow-xs flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-amber-800 uppercase tracking-wider">
-                        Pending Arrival
+                    <div className="flex items-center justify-between text-teal-700">
+                      <span className="text-[11px] font-bold uppercase tracking-wider">
+                        Checked-In Venue Meals
                       </span>
-                      <span className="inline-flex items-center space-x-1 text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full">
-                        <Clock className="w-2.5 h-2.5" />
-                        <span>Out / Pending</span>
-                      </span>
+                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center font-bold shrink-0">
+                        <ShieldCheck className="w-4 h-4" />
+                      </div>
                     </div>
-                    <div className="text-3xl sm:text-4xl font-extrabold text-amber-900 mt-2">
-                      {totalPending}
+                    <div className="flex items-baseline space-x-2 mt-2 flex-wrap">
+                      <span className="text-3xl sm:text-4xl font-extrabold text-teal-950 font-display">
+                        {checkedInTotalFood}
+                      </span>
+                      <span className="text-xs font-bold text-teal-700 truncate">
+                        ({totalCheckedInMealStudents} Attendees In)
+                      </span>
                     </div>
                   </div>
-                  <div className="mt-3 pt-2 border-t border-amber-100 flex items-center justify-between text-[11px] text-amber-800">
-                    <span>Awaiting gate check-in</span>
-                    <span className="font-semibold">{totalPending} remaining</span>
+                  <div className="mt-3 pt-2 border-t border-teal-100 flex items-center justify-between text-[11px] sm:text-xs">
+                    <span className="text-emerald-700 font-extrabold">
+                      {checkedInOrderedVeg} Veg In
+                    </span>
+                    <span className="text-orange-700 font-extrabold">
+                      {checkedInOrderedNonVeg} Non-Veg In
+                    </span>
                   </div>
                 </div>
 

@@ -517,6 +517,8 @@ export async function getDashboardStats(): Promise<DashboardStats> {
   let pendingCheckInCount = 0;
   let vegCount = 0;
   let nonVegCount = 0;
+  let checkedInOrderedVeg = 0;
+  let checkedInOrderedNonVeg = 0;
   let foodCollectedCount = 0;
   let foodPendingCount = 0;
 
@@ -555,6 +557,8 @@ export async function getDashboardStats(): Promise<DashboardStats> {
 
       if (reg.checkInStatus === 'IN') {
         checkedInCount++;
+        checkedInOrderedVeg += veg;
+        checkedInOrderedNonVeg += nonVeg;
         if (reg.foodCollected) {
           foodCollectedCount += (reg.foodCollectedVegCount || veg) + (reg.foodCollectedNonVegCount || nonVeg);
         } else {
@@ -597,6 +601,10 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     totalFoodCount: vegCount + nonVegCount,
     foodCollectedCount,
     foodPendingCount,
+    checkedInOrderedVeg,
+    checkedInOrderedNonVeg,
+    checkedInTotalFood: checkedInOrderedVeg + checkedInOrderedNonVeg,
+    totalCheckedInStudents: checkedInCount,
     coatSizes: coatSizeMap,
     coatSizeBreakdown,
     stateStats: [],

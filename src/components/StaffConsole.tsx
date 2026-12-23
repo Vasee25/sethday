@@ -20,6 +20,7 @@ import {
   MapPin,
   Maximize2,
   ShieldAlert,
+  ShieldCheck,
   MoreVertical,
   GraduationCap,
   Building2,
@@ -474,10 +475,40 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
   );
 
   const totalRegistrationsCount = stats?.totalRegistrations ?? (attendees.length || 0);
-  const totalPending = Math.max(0, totalRegistrationsCount - totalCheckedIn);
   const totalWillingAttendees = totalRegistrationsCount;
   const attendanceRate =
     totalRegistrationsCount > 0 ? Math.round((totalCheckedIn / totalRegistrationsCount) * 100) : 0;
+
+  // Checked-In Venue Meals (matches FoodConsole metrics: willing attendees checked in)
+  const { checkedInOrderedVeg, checkedInOrderedNonVeg, checkedInTotalFood, totalCheckedInMealStudents } =
+    useMemo(() => {
+      if (attendees.length === 0) {
+        const veg = stats?.checkedInOrderedVeg ?? 0;
+        const nonVeg = stats?.checkedInOrderedNonVeg ?? 0;
+        return {
+          checkedInOrderedVeg: veg,
+          checkedInOrderedNonVeg: nonVeg,
+          checkedInTotalFood: stats?.checkedInTotalFood ?? veg + nonVeg,
+          totalCheckedInMealStudents: stats?.totalCheckedInStudents ?? stats?.checkedInCount ?? 0,
+        };
+      }
+      let veg = 0;
+      let nonVeg = 0;
+      let count = 0;
+      attendees.forEach((a) => {
+        if (a.checkInStatus === 'IN' && a.willingness !== 'NON_WILLING') {
+          count++;
+          veg += Number(a.foodVegCount ?? (a as any).food_veg_count) || 0;
+          nonVeg += Number(a.foodNonVegCount ?? (a as any).food_non_veg_count) || 0;
+        }
+      });
+      return {
+        checkedInOrderedVeg: veg,
+        checkedInOrderedNonVeg: nonVeg,
+        checkedInTotalFood: veg + nonVeg,
+        totalCheckedInMealStudents: count,
+      };
+    }, [attendees, stats]);
 
   return (
     <div className="w-full max-w-[98%] xl:max-w-[1550px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-6">
@@ -703,25 +734,33 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
               </div>
             </div>
 
-            {/* 3. Pending Attendees (Not Yet Arrived / Out) */}
-            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50/50 to-white shadow-xs flex flex-col justify-between">
+            {/* 3. Checked-In Venue Meals (synced with Food Console) */}
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border-2 border-teal-500/80 shadow-xs flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-amber-800 uppercase tracking-wider">
-                    Pending Arrival
+                <div className="flex items-center justify-between text-teal-700">
+                  <span className="text-[11px] font-bold uppercase tracking-wider">
+                    Checked-In Venue Meals
                   </span>
-                  <span className="inline-flex items-center space-x-1 text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full">
-                    <Clock className="w-2.5 h-2.5" />
-                    <span>Out / Pending</span>
-                  </span>
+                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center font-bold shrink-0">
+                    <ShieldCheck className="w-4 h-4" />
+                  </div>
                 </div>
-                <div className="text-3xl sm:text-4xl font-extrabold text-amber-900 mt-2">
-                  {totalPending}
+                <div className="flex items-baseline space-x-2 mt-2 flex-wrap">
+                  <span className="text-3xl sm:text-4xl font-extrabold text-teal-950 font-display">
+                    {checkedInTotalFood}
+                  </span>
+                  <span className="text-xs font-bold text-teal-700 truncate">
+                    ({totalCheckedInMealStudents} Attendees In)
+                  </span>
                 </div>
               </div>
-              <div className="mt-3 pt-2 border-t border-amber-100 flex items-center justify-between text-[11px] text-amber-800">
-                <span>Awaiting gate check-in</span>
-                <span className="font-semibold">{totalPending} remaining</span>
+              <div className="mt-3 pt-2 border-t border-teal-100 flex items-center justify-between text-[11px] sm:text-xs">
+                <span className="text-emerald-700 font-extrabold">
+                  {checkedInOrderedVeg} Veg In
+                </span>
+                <span className="text-orange-700 font-extrabold">
+                  {checkedInOrderedNonVeg} Non-Veg In
+                </span>
               </div>
             </div>
 
