@@ -511,39 +511,42 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
     }, [attendees, stats]);
 
   return (
-    <div className="w-full max-w-[98%] xl:max-w-[1550px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-6">
+    <div className="w-full max-w-full sm:max-w-[98%] xl:max-w-[1550px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6 overflow-x-hidden">
       {/* Top Bar: Staff Command Header & Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
-        <div className="flex items-center space-x-3">
-          <KNALogo variant="emblem" size="md" />
-          <div>
-            <div className="flex items-center space-x-2">
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 font-display">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-slate-200">
+        <div className="flex items-start sm:items-center gap-3 min-w-0">
+          <div className="shrink-0">
+            <KNALogo variant="emblem" size="md" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 min-w-0">
+              <h2 className="text-lg sm:text-2xl font-black text-slate-900 font-display leading-tight">
                 STETH DAY 2026 — Staff Console
               </h2>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-teal-100 text-teal-800 border border-teal-300">
+              <span className="inline-flex self-start sm:self-auto whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-teal-100 text-teal-800 border border-teal-300">
                 Staff Portal • Overview Analytics
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Logged in as <span className="font-semibold text-teal-700">{staffUser?.name || 'KNA Event Staff'}</span> ({staffUser?.email})
+            <p className="text-xs text-slate-500 mt-1 break-words">
+              Logged in as <span className="font-semibold text-teal-700">{staffUser?.name || 'KNA Event Staff'}</span>{' '}
+              {staffUser?.email && <span className="break-all sm:break-normal">({staffUser.email})</span>}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
           <button
             onClick={onBackToPortal}
-            className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition cursor-pointer"
+            className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition cursor-pointer whitespace-nowrap"
           >
             Public View
           </button>
           {onLogout && (
             <button
               onClick={onLogout}
-              className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold rounded-lg transition flex items-center space-x-1 cursor-pointer"
+              className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold rounded-lg transition flex items-center space-x-1 cursor-pointer whitespace-nowrap"
             >
-              <LogOut className="w-3.5 h-3.5" />
+              <LogOut className="w-3.5 h-3.5 shrink-0" />
               <span>Sign Out</span>
             </button>
           )}
@@ -551,21 +554,27 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
       </div>
 
       {/* Both Pages Switcher: Gate Attendance Desk & Food Catering Desk */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-2 bg-slate-100 rounded-2xl border border-slate-200">
-        <div className="flex items-center space-x-2">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3 p-2 bg-slate-100 rounded-2xl border border-slate-200">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto min-w-0">
           <button
             type="button"
             onClick={() => setStaffActivePage('attendance')}
-            className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black transition flex items-center space-x-2 cursor-pointer ${
+            className={`w-full sm:w-auto px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black transition flex items-center justify-between sm:justify-start gap-2 min-w-0 cursor-pointer ${
               staffActivePage === 'attendance'
                 ? 'bg-teal-700 text-white shadow-md'
                 : 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200'
             }`}
           >
-            <Users className="w-4 h-4 text-emerald-300" />
-            <span>Gate Attendance & Check-In Desk</span>
+            <span className="flex items-center gap-2 min-w-0">
+              <Users
+                className={`w-4 h-4 shrink-0 ${
+                  staffActivePage === 'attendance' ? 'text-emerald-300' : 'text-teal-600'
+                }`}
+              />
+              <span className="text-left leading-snug">Gate Attendance & Check-In Desk</span>
+            </span>
             <span
-              className={`px-2 py-0.5 rounded-full text-[10px] font-mono ${
+              className={`shrink-0 whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-mono ${
                 staffActivePage === 'attendance'
                   ? 'bg-teal-800 text-teal-100'
                   : 'bg-slate-100 text-slate-700'
@@ -578,16 +587,22 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
           <button
             type="button"
             onClick={() => setStaffActivePage('food')}
-            className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black transition flex items-center space-x-2 cursor-pointer ${
+            className={`w-full sm:w-auto px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black transition flex items-center justify-between sm:justify-start gap-2 min-w-0 cursor-pointer ${
               staffActivePage === 'food'
                 ? 'bg-emerald-700 text-white shadow-md'
                 : 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200'
             }`}
           >
-            <Utensils className="w-4 h-4 text-emerald-300" />
-            <span>Food & Catering Management Desk</span>
+            <span className="flex items-center gap-2 min-w-0">
+              <Utensils
+                className={`w-4 h-4 shrink-0 ${
+                  staffActivePage === 'food' ? 'text-emerald-300' : 'text-emerald-600'
+                }`}
+              />
+              <span className="text-left leading-snug">Food & Catering Management Desk</span>
+            </span>
             <span
-              className={`px-2 py-0.5 rounded-full text-[10px] font-mono ${
+              className={`shrink-0 whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-mono ${
                 staffActivePage === 'food'
                   ? 'bg-emerald-800 text-emerald-100'
                   : 'bg-slate-100 text-slate-700'
@@ -620,20 +635,22 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
         <div className="space-y-4">
           {/* Real-time Header & Live Sync Status */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-slate-900 via-[#0B253A] to-teal-950 p-4 sm:p-5 rounded-2xl text-white shadow-md">
-            <div>
-              <div className="flex items-center space-x-2">
-                <span className="flex h-2.5 w-2.5 relative">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <span className="flex h-2.5 w-2.5 relative shrink-0">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                  </span>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                    Live Real-Time Sync Active
+                  </span>
                 </span>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-                  Live Real-Time Sync Active
-                </span>
-                <span className="text-[10px] bg-white/10 px-2 py-0.5 rounded-full text-slate-300">
+                <span className="text-[10px] bg-white/10 px-2 py-0.5 rounded-full text-slate-300 whitespace-nowrap">
                   Firestore Grounded
                 </span>
               </div>
-              <h3 className="text-lg sm:text-xl font-extrabold text-white mt-1 font-display">
+              <h3 className="text-lg sm:text-xl font-extrabold text-white mt-1.5 font-display">
                 Overview Analytics
               </h3>
               <p className="text-xs text-slate-300 mt-0.5">
@@ -641,22 +658,22 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
               </p>
             </div>
 
-            <div className="flex items-center space-x-2 self-start sm:self-auto">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto self-stretch sm:self-auto">
               <button
                 type="button"
                 onClick={() => setStaffActivePage('food')}
-                className="px-3 py-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
+                className="flex-1 sm:flex-initial justify-center px-3 py-2 sm:py-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 rounded-lg text-xs font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
                 title="Switch to Food & Catering Console page"
               >
-                <Utensils className="w-3.5 h-3.5 text-emerald-400" />
+                <Utensils className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                 <span>Food Desk →</span>
               </button>
               <a
                 href="#staff-gate-qr-footer"
-                className="px-3 py-1.5 bg-teal-500/20 hover:bg-teal-500/30 text-teal-300 border border-teal-500/40 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer"
+                className="flex-1 sm:flex-initial justify-center px-3 py-2 sm:py-1.5 bg-teal-500/20 hover:bg-teal-500/30 text-teal-300 border border-teal-500/40 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
                 title="Jump to Gate QR Standee & Student Check-In Interface at bottom of page"
               >
-                <QrCode className="w-3.5 h-3.5" />
+                <QrCode className="w-3.5 h-3.5 shrink-0" />
                 <span>Gate QR at Footer ↓</span>
               </a>
               <button
@@ -665,25 +682,25 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
                   loadAllAttendees();
                 }}
                 disabled={attendeesLoading || statsLoading}
-                className="px-3 py-1.5 bg-white/10 hover:bg-white/20 active:scale-95 text-white rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition disabled:opacity-50 cursor-pointer"
+                className="w-full sm:w-auto justify-center px-3 py-2 sm:py-1.5 bg-white/10 hover:bg-white/20 active:scale-95 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer whitespace-nowrap"
                 title="Refresh attendance and stats"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${attendeesLoading || statsLoading ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${attendeesLoading || statsLoading ? 'animate-spin' : ''}`} />
                 <span>Sync Now</span>
               </button>
             </div>
           </div>
 
           {/* Primary Analytics KPI Cards: Total Registrations & Total Attendees */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {/* 1. Total Registrations */}
-            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between min-w-0">
               <div>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     Total Registrations
                   </span>
-                  <div className="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600">
+                  <div className="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
                     <Users className="w-4 h-4" />
                   </div>
                 </div>
@@ -691,30 +708,30 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
                   {totalRegistrationsCount}
                 </div>
               </div>
-              <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+              <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] text-slate-500">
                 <span>All recorded entries</span>
-                <span className="font-semibold text-slate-700">{stats?.totalWilling || totalRegistrationsCount} Willing</span>
+                <span className="font-semibold text-slate-700 whitespace-nowrap">{stats?.totalWilling || totalRegistrationsCount} Willing</span>
               </div>
             </div>
 
             {/* 2. Total Attendees (Checked-In / In) */}
-            <div className="bg-white p-4 sm:p-5 rounded-2xl border-2 border-emerald-500 bg-gradient-to-br from-emerald-50/70 to-white shadow-xs flex flex-col justify-between relative overflow-hidden">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border-2 border-emerald-500 bg-gradient-to-br from-emerald-50/70 to-white shadow-xs flex flex-col justify-between relative overflow-hidden min-w-0">
               <div className="absolute top-0 right-0 w-16 h-16 bg-emerald-500/10 rounded-bl-3xl pointer-events-none"></div>
               <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider flex items-center space-x-1">
-                    <span>Total Attendees</span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">
+                    Total Attendees
                   </span>
-                  <span className="inline-flex items-center space-x-1 text-[10px] font-extrabold bg-emerald-600 text-white px-2 py-0.5 rounded-full shadow-2xs">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-extrabold bg-emerald-600 text-white px-2 py-0.5 rounded-full shadow-2xs whitespace-nowrap shrink-0">
                     <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
                     <span>In Venue</span>
                   </span>
                 </div>
-                <div className="flex items-baseline space-x-2 mt-2">
+                <div className="flex items-baseline flex-wrap gap-x-2 mt-2">
                   <div className="text-3xl sm:text-4xl font-extrabold text-emerald-700">
                     {totalCheckedIn}
                   </div>
-                  <span className="text-xs font-semibold text-emerald-800">
+                  <span className="text-xs font-semibold text-emerald-800 whitespace-nowrap">
                     / {totalRegistrationsCount} delegates
                   </span>
                 </div>
@@ -735,9 +752,9 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
             </div>
 
             {/* 3. Checked-In Venue Meals (synced with Food Console) */}
-            <div className="bg-white p-4 sm:p-5 rounded-2xl border-2 border-teal-500/80 shadow-xs flex flex-col justify-between">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border-2 border-teal-500/80 shadow-xs flex flex-col justify-between min-w-0">
               <div>
-                <div className="flex items-center justify-between text-teal-700">
+                <div className="flex items-center justify-between gap-2 text-teal-700">
                   <span className="text-[11px] font-bold uppercase tracking-wider">
                     Checked-In Venue Meals
                   </span>
@@ -745,33 +762,33 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
                     <ShieldCheck className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="flex items-baseline space-x-2 mt-2 flex-wrap">
+                <div className="flex items-baseline gap-x-2 mt-2 flex-wrap">
                   <span className="text-3xl sm:text-4xl font-extrabold text-teal-950 font-display">
                     {checkedInTotalFood}
                   </span>
-                  <span className="text-xs font-bold text-teal-700 truncate">
+                  <span className="text-xs font-bold text-teal-700 whitespace-nowrap">
                     ({totalCheckedInMealStudents} Attendees In)
                   </span>
                 </div>
               </div>
-              <div className="mt-3 pt-2 border-t border-teal-100 flex items-center justify-between text-[11px] sm:text-xs">
-                <span className="text-emerald-700 font-extrabold">
+              <div className="mt-3 pt-2 border-t border-teal-100 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+                <span className="text-emerald-700 font-extrabold whitespace-nowrap">
                   {checkedInOrderedVeg} Veg In
                 </span>
-                <span className="text-orange-700 font-extrabold">
+                <span className="text-orange-700 font-extrabold whitespace-nowrap">
                   {checkedInOrderedNonVeg} Non-Veg In
                 </span>
               </div>
             </div>
 
             {/* 4. Total Meals Ordered */}
-            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between min-w-0">
               <div>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     Total Meals
                   </span>
-                  <div className="w-7 h-7 rounded-lg bg-teal-50 flex items-center justify-center text-teal-600">
+                  <div className="w-7 h-7 rounded-lg bg-teal-50 flex items-center justify-center text-teal-600 shrink-0">
                     <Utensils className="w-4 h-4" />
                   </div>
                 </div>
@@ -779,10 +796,10 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
                   {stats?.totalFoodCount || 0}
                 </div>
               </div>
-              <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-600">
-                <span className="text-emerald-700 font-semibold">{stats?.foodVegCount || 0} Veg</span>
+              <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] text-slate-600">
+                <span className="text-emerald-700 font-semibold whitespace-nowrap">{stats?.foodVegCount || 0} Veg</span>
                 <span>•</span>
-                <span className="text-orange-700 font-semibold">{stats?.foodNonVegCount || 0} Non-Veg</span>
+                <span className="text-orange-700 font-semibold whitespace-nowrap">{stats?.foodNonVegCount || 0} Non-Veg</span>
               </div>
             </div>
           </div>
@@ -811,8 +828,8 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
             </div>
 
             <div className="w-full md:w-auto md:min-w-[420px]">
-              <form onSubmit={(e) => handleScanCodeSubmit(e)} className="flex items-stretch gap-2">
-                <div className="relative flex-1">
+              <form onSubmit={(e) => handleScanCodeSubmit(e)} className="flex flex-col sm:flex-row items-stretch gap-2">
+                <div className="relative flex-1 min-w-0">
                   <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-teal-300 pointer-events-none" />
                   <input
                     type="text"
@@ -874,7 +891,7 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
               {/* Search within attendance list */}
               <form
                 onSubmit={(e) => {
@@ -883,7 +900,7 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
                     handleScanCodeSubmit(undefined, attendeeSearch);
                   }
                 }}
-                className="relative min-w-[200px] flex-1 sm:flex-initial"
+                className="relative w-full sm:w-56 sm:min-w-[200px]"
               >
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
                 <input
@@ -891,15 +908,15 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
                   value={attendeeSearch}
                   onChange={(e) => setAttendeeSearch(e.target.value)}
                   placeholder="Filter or Enter to check in..."
-                  className="w-full h-8 pl-8 pr-3 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white"
+                  className="w-full h-9 sm:h-8 pl-8 pr-3 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white"
                 />
               </form>
 
               {/* View Mode Toggle */}
-              <div className="flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200 text-xs font-semibold">
+              <div className="grid grid-cols-3 sm:flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200 text-xs font-semibold w-full sm:w-auto">
                 <button
                   onClick={() => setAttendeeViewMode('dual')}
-                  className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
+                  className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md transition cursor-pointer whitespace-nowrap text-center ${
                     attendeeViewMode === 'dual'
                       ? 'bg-white text-slate-900 shadow-2xs font-bold'
                       : 'text-slate-600 hover:text-slate-900'
@@ -909,7 +926,7 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
                 </button>
                 <button
                   onClick={() => setAttendeeViewMode('in')}
-                  className={`px-2.5 py-1 rounded-md transition flex items-center space-x-1 cursor-pointer ${
+                  className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md transition flex items-center justify-center space-x-1 cursor-pointer whitespace-nowrap ${
                     attendeeViewMode === 'in'
                       ? 'bg-white text-emerald-800 shadow-2xs font-bold'
                       : 'text-slate-600 hover:text-slate-900'
@@ -922,7 +939,7 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
                 </button>
                 <button
                   onClick={() => setAttendeeViewMode('out')}
-                  className={`px-2.5 py-1 rounded-md transition flex items-center space-x-1 cursor-pointer ${
+                  className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md transition flex items-center justify-center space-x-1 cursor-pointer whitespace-nowrap ${
                     attendeeViewMode === 'out'
                       ? 'bg-white text-amber-800 shadow-2xs font-bold'
                       : 'text-slate-600 hover:text-slate-900'
@@ -947,15 +964,15 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
             {(attendeeViewMode === 'dual' || attendeeViewMode === 'in') && (
               <div className="bg-white rounded-2xl border-2 border-emerald-500/80 shadow-xs overflow-hidden flex flex-col">
                 {/* Part 1 Header */}
-                <div className="bg-emerald-50/90 border-b border-emerald-200/80 p-3.5 flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <div className="px-2 py-0.5 rounded-lg bg-emerald-600 text-white font-extrabold text-[10px] uppercase tracking-wider border border-emerald-500 shadow-2xs">
+                <div className="bg-emerald-50/90 border-b border-emerald-200/80 p-3.5 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center space-x-2 min-w-0">
+                    <div className="px-2 py-0.5 rounded-lg bg-emerald-600 text-white font-extrabold text-[10px] uppercase tracking-wider border border-emerald-500 shadow-2xs shrink-0 whitespace-nowrap">
                       To In
                     </div>
-                    <div>
-                      <h5 className="text-sm font-bold text-emerald-950 flex items-center space-x-1.5">
+                    <div className="min-w-0">
+                      <h5 className="text-sm font-bold text-emerald-950 flex flex-wrap items-center gap-1.5">
                         <span>Checked-In Attendees</span>
-                        <span className="bg-emerald-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+                        <span className="bg-emerald-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
                           {checkedInList.length} In
                         </span>
                       </h5>
@@ -965,7 +982,7 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
                     </div>
                   </div>
 
-                  <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300">
+                  <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300 shrink-0 whitespace-nowrap">
                     Status: IN
                   </span>
                 </div>
@@ -1089,15 +1106,15 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
             {(attendeeViewMode === 'dual' || attendeeViewMode === 'out') && (
               <div className="bg-white rounded-2xl border-2 border-amber-300 shadow-xs overflow-hidden flex flex-col">
                 {/* Part 2 Header */}
-                <div className="bg-amber-50/90 border-b border-amber-200 p-3.5 flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <div className="w-7 h-7 rounded-lg bg-amber-600 text-white flex items-center justify-center font-bold">
+                <div className="bg-amber-50/90 border-b border-amber-200 p-3.5 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center space-x-2 min-w-0">
+                    <div className="w-7 h-7 rounded-lg bg-amber-600 text-white flex items-center justify-center font-bold shrink-0">
                       <Clock className="w-4 h-4" />
                     </div>
-                    <div>
-                      <h5 className="text-sm font-bold text-amber-950 flex items-center space-x-1.5">
+                    <div className="min-w-0">
+                      <h5 className="text-sm font-bold text-amber-950 flex flex-wrap items-center gap-1.5">
                         <span>Attendees Not Yet Arrived</span>
-                        <span className="bg-amber-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+                        <span className="bg-amber-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
                           {pendingList.length} Pending
                         </span>
                       </h5>
@@ -1107,7 +1124,7 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
                     </div>
                   </div>
 
-                  <span className="text-[11px] font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded border border-amber-300">
+                  <span className="text-[11px] font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded border border-amber-300 shrink-0 whitespace-nowrap">
                     Status: OUT / PENDING
                   </span>
                 </div>
@@ -1225,22 +1242,22 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
         {/* SECTION 3: EXPANDABLE STATS & BREAKDOWNS (EXACT REPLICA FROM ADMIN CONSOLE) */}
         <div className="space-y-4 pt-2">
           {/* Coat Size Breakdown */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-            <div className="flex items-center justify-between">
+          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-1">
               <h3 className="text-sm font-bold text-slate-900 flex items-center space-x-2">
-                <Shirt className="w-4 h-4 text-teal-600" />
+                <Shirt className="w-4 h-4 text-teal-600 shrink-0" />
                 <span>Apron / Coat Size Inventory Breakdown</span>
               </h3>
               <span className="text-xs text-slate-400">Total willing passes</span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-7 gap-2 pt-1">
+            <div className="grid grid-cols-3 sm:grid-cols-7 gap-2 pt-1">
               {['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'].map((sz) => {
                 const countVal = stats?.coatSizes?.[sz] || 0;
                 return (
-                  <div key={sz} className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-center">
+                  <div key={sz} className="p-2.5 sm:p-3 bg-slate-50 border border-slate-200 rounded-xl text-center">
                     <span className="text-xs font-bold text-slate-500 block">{sz}</span>
-                    <span className="text-xl font-extrabold text-slate-900 block mt-0.5">{countVal}</span>
+                    <span className="text-lg sm:text-xl font-extrabold text-slate-900 block mt-0.5">{countVal}</span>
                     <span className="text-[10px] text-slate-400">Coats</span>
                   </div>
                 );
@@ -1251,19 +1268,19 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
           {/* States & Medical Colleges Highlights */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Top Colleges */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3 min-w-0">
               <h3 className="text-sm font-bold text-slate-900 flex items-center space-x-2">
-                <Building className="w-4 h-4 text-teal-600" />
+                <Building className="w-4 h-4 text-teal-600 shrink-0" />
                 <span>Top Registered Medical Colleges</span>
               </h3>
               <div className="divide-y divide-slate-100 text-xs">
                 {stats?.collegeStats && stats.collegeStats.length > 0 ? (
                   stats.collegeStats.map((c, i) => (
-                    <div key={i} className="py-2 flex items-center justify-between">
-                      <span className="text-slate-700 font-medium truncate max-w-[240px]">
+                    <div key={i} className="py-2 flex items-center justify-between gap-2">
+                      <span className="text-slate-700 font-medium truncate min-w-0 flex-1">
                         {c.college}
                       </span>
-                      <span className="font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded">
+                      <span className="font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded shrink-0 whitespace-nowrap">
                         {c.count} students
                       </span>
                     </div>
@@ -1361,11 +1378,11 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
               {/* QR Station Info & Reception Controls */}
               <div className="flex-1 space-y-3.5 w-full">
                 <div>
-                  <div className="flex items-center space-x-2">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-teal-400/20 text-teal-300 border border-teal-400/30">
-                      <QrCode className="w-3 h-3 mr-1" /> Gate Reception Feature
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-teal-400/20 text-teal-300 border border-teal-400/30 whitespace-nowrap">
+                      <QrCode className="w-3 h-3 mr-1 shrink-0" /> Gate Reception Feature
                     </span>
-                    <span className="text-[11px] text-slate-400">Admin Console Footer</span>
+                    <span className="text-[11px] text-slate-400 whitespace-nowrap">Admin Console Footer</span>
                   </div>
                   <h4 className="text-lg sm:text-xl font-bold text-white font-display mt-1">
                     Reception Gate QR Standee & Mobile Check-In
@@ -1391,13 +1408,13 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 pt-1">
+                <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 pt-1">
                   <button
                     type="button"
                     onClick={() => setShowCheckInPreview(true)}
-                    className="px-4 py-2 bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center space-x-1.5 cursor-pointer"
+                    className="justify-center px-4 py-2 bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center space-x-1.5 cursor-pointer"
                   >
-                    <Maximize2 className="w-3.5 h-3.5" />
+                    <Maximize2 className="w-3.5 h-3.5 shrink-0" />
                     <span>Preview Student Check-In Interface</span>
                   </button>
 
@@ -1405,9 +1422,9 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
                     href={checkInUrl || '/?mode=checkin'}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white border border-white/20 font-semibold text-xs rounded-xl transition flex items-center space-x-1"
+                    className="justify-center px-3.5 py-2 bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white border border-white/20 font-semibold text-xs rounded-xl transition flex items-center space-x-1"
                   >
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                     <span>Open in New Tab</span>
                   </a>
                 </div>
@@ -1475,13 +1492,13 @@ export const StaffConsole: React.FC<StaffConsoleProps> = ({
         >
           <div className="relative w-full max-w-xl bg-white rounded-3xl p-5 sm:p-7 shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-150 space-y-4 my-auto max-h-[94vh] overflow-y-auto">
             {/* Top Header Badge & Close 'X' */}
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div className="flex items-center space-x-2">
-                <span className={`w-2.5 h-2.5 rounded-full ${checkInModalStudent.checkInStatus === 'IN' ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'}`}></span>
-                <span className="text-[11px] font-black uppercase tracking-wider text-teal-900 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">
+            <div className="flex items-start sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${checkInModalStudent.checkInStatus === 'IN' ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'}`}></span>
+                <span className="text-[11px] font-black uppercase tracking-wider text-teal-900 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200 whitespace-nowrap">
                   Staff Check-In Verification
                 </span>
-                <span className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border ${
+                <span className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border whitespace-nowrap ${
                   checkInModalStudent.checkInStatus === 'IN'
                     ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
                     : 'bg-amber-100 text-amber-800 border-amber-300'
